@@ -27,18 +27,21 @@ class AsistenciaController extends Controller
             'minutos_extra' => ['nullable', 'integer', 'min:0', 'max:720'],
             'observaciones' => ['nullable', 'string'],
         ]);
+
         return response()->json(Asistencia::updateOrCreate(['turno_id' => $data['turno_id'], 'fecha' => $data['fecha']], $data)->load('usuario:id,name,rol'), 201);
     }
 
     public function marcarEntrada(Request $request, Asistencia $asistencia)
     {
         $asistencia->update(['entrada' => now()]);
+
         return $asistencia->fresh('usuario:id,name,rol');
     }
 
     public function marcarSalida(Request $request, Asistencia $asistencia)
     {
         $asistencia->update(['salida' => now()]);
+
         return $asistencia->fresh('usuario:id,name,rol');
     }
 }

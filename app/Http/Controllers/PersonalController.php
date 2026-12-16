@@ -29,6 +29,7 @@ class PersonalController extends Controller
             'telefono' => ['nullable', 'string', 'max:30'],
         ]);
         $data['password'] = Hash::make($data['password']);
+
         return response()->json(User::create($data), 201);
     }
 
@@ -41,12 +42,14 @@ class PersonalController extends Controller
             'activo' => ['sometimes', 'boolean'],
         ]);
         $personal->update($data);
+
         return $personal->fresh();
     }
 
     public function destroy(User $personal)
     {
         $personal->update(['activo' => false]);
+
         return response()->json(['message' => 'Personal desactivado']);
     }
 }

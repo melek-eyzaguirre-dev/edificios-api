@@ -15,6 +15,13 @@ class Proveedor extends Model
 
     protected $casts = ['activo' => 'boolean'];
 
-    public function condominio(): BelongsTo { return $this->belongsTo(Condominio::class); }
-    public function articulos(): HasMany { return $this->hasMany(ArticuloInventario::class); }
+    public function condominio(): BelongsTo
+    {
+        return $this->belongsTo(Condominio::class);
+    }
+
+    public function articulos(): HasMany
+    {
+        return $this->hasMany(ArticuloInventario::class);
+    }
 }

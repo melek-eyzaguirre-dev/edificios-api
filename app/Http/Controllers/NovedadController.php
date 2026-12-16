@@ -25,18 +25,23 @@ class NovedadController extends Controller
             'prioridad' => ['sometimes', 'in:baja,media,alta,critica'],
             'evidencia' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp3,wav,m4a,ogg', 'max:20480'],
         ]);
+
         $data['registrado_por'] = $request->user()->id;
+
         if (! empty($data['fecha_hora'])) {
             $data['created_at'] = $data['fecha_hora'];
-            unset($data['fecha_hora']);
         }
+        unset($data['fecha_hora'], $data['evidencia']);
+
         if ($request->hasFile('evidencia')) {
             $file = $request->file('evidencia');
             $data['evidencia_path'] = $file->store('novedades/evidencias', 'private');
             $data['evidencia_mime'] = $file->getMimeType();
         }
 
-        return response()->json(Novedad::create($data)->load(['registradoPor:id,name', 'turno.usuario:id,name']), 201);
+        $novedad = Novedad::create($data)->load(['registradoPor:id,name', 'turno.usuario:id,name']);
+
+        return response()->json($novedad, 201);
     }
 
     public function update(Request $request, Novedad $novedad)
@@ -47,9 +52,11 @@ class NovedadController extends Controller
             'prioridad' => ['sometimes', 'in:baja,media,alta,critica'],
             'estado' => ['sometimes', 'in:abierta,en_proceso,resuelta'],
         ]);
+
         if (($data['estado'] ?? null) === 'resuelta') {
             $data['resuelta_at'] = now();
         }
+
         $novedad->update($data);
 
         return $novedad->fresh(['registradoPor:id,name', 'turno.usuario:id,name']);

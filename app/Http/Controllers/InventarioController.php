@@ -29,6 +29,7 @@ class InventarioController extends Controller
     public function movement(Request $request, ArticuloInventario $articuloInventario)
     {
         $data = $request->validate(['tipo' => ['required', 'in:entrada,salida,ajuste'], 'cantidad' => ['required', 'numeric', 'gt:0'], 'motivo' => ['nullable', 'string', 'max:255']]);
+
         return DB::transaction(function () use ($data, $articuloInventario, $request) {
             $newStock = match ($data['tipo']) {
                 'entrada' => $articuloInventario->stock_actual + $data['cantidad'],

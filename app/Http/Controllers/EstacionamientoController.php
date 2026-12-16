@@ -26,6 +26,7 @@ class EstacionamientoController extends Controller
             'tarifa_hora' => ['sometimes', 'numeric', 'min:0'],
             'max_horas_visita' => ['sometimes', 'integer', 'min:1', 'max:24'],
         ]);
+
         return response()->json(Estacionamiento::create($data), 201);
     }
 
@@ -41,12 +42,14 @@ class EstacionamientoController extends Controller
             'max_horas_visita' => ['sometimes', 'integer', 'min:1', 'max:24'],
         ]);
         $estacionamiento->update($data);
+
         return $estacionamiento->fresh('unidad:id,numero,torre');
     }
 
     public function destroy(Estacionamiento $estacionamiento)
     {
         $estacionamiento->delete();
+
         return response()->json(['message' => 'Estacionamiento eliminado']);
     }
 }

@@ -18,7 +18,12 @@ class GastoComunController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['condominio_id' => ['required', 'exists:condominios,id'], 'periodo' => ['required', 'date_format:Y-m-d'], 'total_gastos' => ['required', 'numeric', 'min:0']]);
+        $data = $request->validate([
+            'condominio_id' => ['required', 'exists:condominios,id'],
+            'periodo' => ['required', 'date_format:Y-m-d'],
+            'total_gastos' => ['required', 'numeric', 'min:0'],
+        ]);
+
         return response()->json(PeriodoGastoComun::create($data), 201);
     }
 
@@ -29,10 +34,19 @@ class GastoComunController extends Controller
 
     public function charges(Request $request, PeriodoGastoComun $periodoGastoComun)
     {
-        $data = $request->validate(['cargos' => ['required', 'array', 'min:1'], 'cargos.*.unidad_id' => ['required', 'exists:unidades,id'], 'cargos.*.monto' => ['required', 'numeric', 'min:0'], 'cargos.*.vencimiento' => ['nullable', 'date']]);
+        $data = $request->validate([
+            'cargos' => ['required', 'array', 'min:1'],
+            'cargos.*.unidad_id' => ['required', 'exists:unidades,id'],
+            'cargos.*.monto' => ['required', 'numeric', 'min:0'],
+            'cargos.*.vencimiento' => ['nullable', 'date'],
+        ]);
+
         return DB::transaction(function () use ($data, $periodoGastoComun) {
             foreach ($data['cargos'] as $charge) {
-                CargoGastoComun::updateOrCreate(['periodo_gastos_comunes_id' => $periodoGastoComun->id, 'unidad_id' => $charge['unidad_id']], $charge);
+                CargoGastoComun::updateOrCreate(
+                    ['periodo_gastos_comunes_id' => $periodoGastoComun->id, 'unidad_id' => $charge['unidad_id']],
+                    $charge
+                );
             }
             $periodoGastoComun->update(['estado' => 'emitido']);
 
@@ -61,14 +75,34 @@ class GastoComunController extends Controller
                 );
             }
             $periodoGastoComun->update(['estado' => 'emitido']);
+
             return $periodoGastoComun->fresh('cargos.unidad');
         });
     }
 
     public function pay(Request $request, CargoGastoComun $cargoGastoComun)
     {
-        $data = $request->validate(['pagado' => ['required', 'numeric', 'min:0', 'lte:monto']]);
-        $cargoGastoComun->update($data);
+        $pendiente = round((float) $cargoGastoComun->monto - (float) $cargoGastoComun->pagado, 2);
+
+        if ($pendiente <= 0) {
+            return response()->json([
+                'message' => 'Este cargo ya se encuentra pagado en su totalidad.',
+            ], 422);
+        }
+
+        $data = $request->validate([
+            'pagado' => ['required', 'numeric', 'min:0.01', 'lte:'.$pendiente],
+            'fecha_pago' => ['nullable', 'date'],
+        ]);
+
+        $nuevoTotalPagado = round((float) $cargoGastoComun->pagado + (float) $data['pagado'], 2);
+        $estaPagadoCompleto = $nuevoTotalPagado >= (float) $cargoGastoComun->monto;
+
+        $cargoGastoComun->update([
+            'pagado' => $nuevoTotalPagado,
+            'estado' => $estaPagadoCompleto ? 'pagado' : 'parcial',
+            'fecha_pago' => $data['fecha_pago'] ?? now()->toDateString(),
+        ]);
 
         return $cargoGastoComun->fresh('unidad');
     }

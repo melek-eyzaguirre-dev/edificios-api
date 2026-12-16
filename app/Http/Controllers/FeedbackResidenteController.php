@@ -17,6 +17,7 @@ class FeedbackResidenteController extends Controller
         $unidad = $request->user()->unidades()->first();
         abort_unless($unidad, 422, 'El usuario no tiene una unidad asociada.');
         $data = $request->validate(['tipo' => ['required', 'in:reclamo,sugerencia,felicitacion'], 'asunto' => ['required', 'string', 'max:255'], 'mensaje' => ['required', 'string']]);
+
         return response()->json(FeedbackResidente::create([...$data, 'user_id' => $request->user()->id, 'unidad_id' => $unidad->id, 'condominio_id' => $unidad->condominio_id]), 201);
     }
 }

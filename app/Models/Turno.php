@@ -15,8 +15,23 @@ class Turno extends Model
 
     protected $casts = ['inicio' => 'datetime', 'fin' => 'datetime', 'dias_trabajados' => 'array', 'dias_libres' => 'array', 'vigente_desde' => 'date', 'vigente_hasta' => 'date'];
 
-    public function condominio(): BelongsTo { return $this->belongsTo(Condominio::class); }
-    public function usuario(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }
-    public function novedades(): HasMany { return $this->hasMany(Novedad::class); }
-    public function asistencias(): HasMany { return $this->hasMany(Asistencia::class); }
+    public function condominio(): BelongsTo
+    {
+        return $this->belongsTo(Condominio::class);
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function novedades(): HasMany
+    {
+        return $this->hasMany(Novedad::class);
+    }
+
+    public function asistencias(): HasMany
+    {
+        return $this->hasMany(Asistencia::class);
+    }
 }

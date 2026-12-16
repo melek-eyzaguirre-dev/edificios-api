@@ -12,6 +12,7 @@ class Estacionamiento extends Model
     use HasFactory;
 
     protected $fillable = ['condominio_id', 'codigo', 'tipo', 'unidad_id', 'disponible', 'moneda', 'tarifa_hora', 'max_horas_visita'];
+
     protected $casts = ['tarifa_hora' => 'decimal:2'];
 
     public function condominio(): BelongsTo

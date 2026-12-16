@@ -11,9 +11,34 @@ class CargoGastoComun extends Model
     use HasFactory;
 
     protected $table = 'cargos_gastos_comunes';
-    protected $fillable = ['periodo_gastos_comunes_id', 'unidad_id', 'monto', 'pagado', 'vencimiento'];
-    protected $casts = ['monto' => 'decimal:2', 'pagado' => 'decimal:2', 'vencimiento' => 'date'];
 
-    public function periodo(): BelongsTo { return $this->belongsTo(PeriodoGastoComun::class, 'periodo_gastos_comunes_id'); }
-    public function unidad(): BelongsTo { return $this->belongsTo(Unidad::class); }
+    protected $fillable = [
+        'periodo_gastos_comunes_id',
+        'unidad_id',
+        'monto',
+        'pagado',
+        'estado',
+        'vencimiento',
+        'fecha_pago',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'monto' => 'decimal:2',
+            'pagado' => 'decimal:2',
+            'vencimiento' => 'date:Y-m-d',
+            'fecha_pago' => 'date:Y-m-d',
+        ];
+    }
+
+    public function periodo(): BelongsTo
+    {
+        return $this->belongsTo(PeriodoGastoComun::class, 'periodo_gastos_comunes_id');
+    }
+
+    public function unidad(): BelongsTo
+    {
+        return $this->belongsTo(Unidad::class, 'unidad_id');
+    }
 }

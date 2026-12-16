@@ -49,6 +49,7 @@ class AuthController extends Controller
     public function registerResident(Request $request)
     {
         $request->merge(['rol' => 'residente']);
+
         return $this->register($request);
     }
 

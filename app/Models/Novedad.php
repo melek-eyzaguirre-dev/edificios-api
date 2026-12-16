@@ -12,11 +12,31 @@ class Novedad extends Model
 
     protected $table = 'novedades';
 
-    protected $fillable = ['condominio_id', 'registrado_por', 'turno_id', 'titulo', 'descripcion', 'prioridad', 'estado', 'resuelta_at', 'evidencia_path', 'evidencia_mime'];
+    protected $fillable = [
+        'condominio_id',
+        'user_id',
+        'turno_id',
+        'tipo',
+        'titulo',
+        'descripcion',
+        'adjunto_path',
+        'created_at',
+    ];
 
     protected $casts = ['resuelta_at' => 'datetime'];
 
-    public function condominio(): BelongsTo { return $this->belongsTo(Condominio::class); }
-    public function registradoPor(): BelongsTo { return $this->belongsTo(User::class, 'registrado_por'); }
-    public function turno(): BelongsTo { return $this->belongsTo(Turno::class); }
+    public function condominio(): BelongsTo
+    {
+        return $this->belongsTo(Condominio::class);
+    }
+
+    public function registradoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'registrado_por');
+    }
+
+    public function turno(): BelongsTo
+    {
+        return $this->belongsTo(Turno::class);
+    }
 }

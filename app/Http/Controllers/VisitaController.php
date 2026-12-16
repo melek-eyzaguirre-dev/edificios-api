@@ -62,6 +62,7 @@ class VisitaController extends Controller
     public function destroy(Visita $visita)
     {
         $visita->delete();
+
         return response()->json(['message' => 'Visita eliminada']);
     }
 }

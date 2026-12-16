@@ -29,6 +29,7 @@ class SolicitudAusenciaController extends Controller
         }
         unset($data['documento']);
         $data['user_id'] = $request->user()->id;
+
         return response()->json(SolicitudAusencia::create($data), 201);
     }
 
@@ -36,6 +37,7 @@ class SolicitudAusenciaController extends Controller
     {
         $data = $request->validate(['estado' => ['required', 'in:aprobada,rechazada'], 'observaciones' => ['nullable', 'string', 'max:2000']]);
         $solicitudAusencia->update([...$data, 'revisada_por' => $request->user()->id]);
+
         return $solicitudAusencia->fresh('usuario:id,name,email,rut,rol');
     }
 }
