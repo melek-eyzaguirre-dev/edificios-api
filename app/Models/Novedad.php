@@ -14,12 +14,16 @@ class Novedad extends Model
 
     protected $fillable = [
         'condominio_id',
-        'user_id',
+        'registrado_por',
         'turno_id',
-        'tipo',
+        'categoria_id',
         'titulo',
         'descripcion',
-        'adjunto_path',
+        'prioridad',
+        'estado',
+        'evidencia_path',
+        'evidencia_mime',
+        'resuelta_at',
         'created_at',
     ];
 
@@ -38,5 +42,10 @@ class Novedad extends Model
     public function turno(): BelongsTo
     {
         return $this->belongsTo(Turno::class);
+    }
+
+    public function categoria(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class);
     }
 }

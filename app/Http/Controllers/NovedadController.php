@@ -9,9 +9,19 @@ class NovedadController extends Controller
 {
     public function index(Request $request)
     {
-        return Novedad::with(['registradoPor:id,name', 'turno.usuario:id,name'])
+        return Novedad::with(['registradoPor:id,name', 'turno.usuario:id,name', 'categoria:id,nombre,color'])
             ->when($request->condominio_id, fn ($query, $id) => $query->where('condominio_id', $id))
-            ->latest()->paginate(20);
+            ->when($request->categoria_id, fn ($query, $id) => $query->where('categoria_id', $id))
+            ->when($request->estado, fn ($query, $estado) => $query->where('estado', $estado))
+            ->when($request->prioridad, fn ($query, $prioridad) => $query->where('prioridad', $prioridad))
+            ->when($request->q, function ($query, $term) {
+                $query->where(function ($sub) use ($term) {
+                    $sub->where('titulo', 'like', "%{$term}%")
+                        ->orWhere('descripcion', 'like', "%{$term}%");
+                });
+            })
+            ->latest()
+            ->paginate(20);
     }
 
     public function store(Request $request)
@@ -19,6 +29,7 @@ class NovedadController extends Controller
         $data = $request->validate([
             'condominio_id' => ['required', 'exists:condominios,id'],
             'turno_id' => ['nullable', 'exists:turnos,id'],
+            'categoria_id' => ['nullable', 'exists:categorias,id'],
             'fecha_hora' => ['nullable', 'date'],
             'titulo' => ['required', 'string', 'max:255'],
             'descripcion' => ['required', 'string'],
@@ -27,6 +38,8 @@ class NovedadController extends Controller
         ]);
 
         $data['registrado_por'] = $request->user()->id;
+        $data['prioridad'] = $data['prioridad'] ?? 'media';
+        $data['estado'] = 'abierta';
 
         if (! empty($data['fecha_hora'])) {
             $data['created_at'] = $data['fecha_hora'];
@@ -39,7 +52,7 @@ class NovedadController extends Controller
             $data['evidencia_mime'] = $file->getMimeType();
         }
 
-        $novedad = Novedad::create($data)->load(['registradoPor:id,name', 'turno.usuario:id,name']);
+        $novedad = Novedad::create($data)->load(['registradoPor:id,name', 'turno.usuario:id,name', 'categoria:id,nombre,color']);
 
         return response()->json($novedad, 201);
     }
@@ -47,6 +60,7 @@ class NovedadController extends Controller
     public function update(Request $request, Novedad $novedad)
     {
         $data = $request->validate([
+            'categoria_id' => ['nullable', 'exists:categorias,id'],
             'titulo' => ['sometimes', 'string', 'max:255'],
             'descripcion' => ['sometimes', 'string'],
             'prioridad' => ['sometimes', 'in:baja,media,alta,critica'],
@@ -59,6 +73,13 @@ class NovedadController extends Controller
 
         $novedad->update($data);
 
-        return $novedad->fresh(['registradoPor:id,name', 'turno.usuario:id,name']);
+        return $novedad->fresh(['registradoPor:id,name', 'turno.usuario:id,name', 'categoria:id,nombre,color']);
+    }
+
+    public function destroy(Novedad $novedad)
+    {
+        $novedad->delete();
+
+        return response()->noContent();
     }
 }

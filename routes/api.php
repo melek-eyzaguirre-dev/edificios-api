@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdministradoraController;
 use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CondominioController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EspacioComunController;
@@ -68,14 +69,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('estacionamientos', EstacionamientoController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('ocupaciones-estacionamiento', EstacionamientoOcupacionController::class)->only(['index', 'store']);
 
-        Route::apiResource('novedades', NovedadController::class)->only(['index', 'store', 'update']);
+        Route::apiResource('categorias', CategoriaController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::apiResource('novedades', NovedadController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::apiResource('visitas', VisitaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::post('visitas/{visita}/reportar-no-autorizada', [VisitaController::class, 'reportarNoAutorizada']);
     });
 
     // 3. Operaciones de Personal Interno (asistencia y solicitud de ausencias)
-    Route::middleware('rol:super_admin,admin_administradora,admin_condominio,conserje,personal')->group(function () {
+    Route::middleware('rol:super_admin,admin_administradora,admin_condominio,conserje,personal,personal_aseo')->group(function () {
         Route::apiResource('asistencias', AsistenciaController::class)->only(['index', 'store']);
         Route::post('asistencias/{asistencia}/entrada', [AsistenciaController::class, 'marcarEntrada']);
         Route::post('asistencias/{asistencia}/salida', [AsistenciaController::class, 'marcarSalida']);

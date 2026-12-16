@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Administradora;
+use App\Models\Categoria;
 use App\Models\Condominio;
 use App\Models\EspacioComun;
 use App\Models\Estacionamiento;
@@ -52,6 +53,22 @@ class DemoCondominioSeeder extends Seeder
         $residente->unidades()->syncWithoutDetaching([$unidades->first()->id => ['tipo' => 'propietario']]);
         $conserje->unidades()->syncWithoutDetaching([]);
 
-        $this->command->info('Demo creado: Edificio Parque Central, unidades, espacios, estacionamientos y personal de prueba.');
+        foreach ([
+            ['modulo' => 'novedades', 'nombre' => 'Seguridad', 'color' => 'rose'],
+            ['modulo' => 'novedades', 'nombre' => 'Mantención', 'color' => 'amber'],
+            ['modulo' => 'novedades', 'nombre' => 'Ascensores', 'color' => 'orange'],
+            ['modulo' => 'novedades', 'nombre' => 'Convivencia', 'color' => 'violet'],
+            ['modulo' => 'novedades', 'nombre' => 'Limpieza', 'color' => 'emerald'],
+            ['modulo' => 'proveedores', 'nombre' => 'Ascensores y Equipos', 'color' => 'sky'],
+            ['modulo' => 'proveedores', 'nombre' => 'Aseo y Jardines', 'color' => 'emerald'],
+            ['modulo' => 'inventario', 'nombre' => 'Insumos de Aseo', 'color' => 'sky'],
+        ] as $cat) {
+            Categoria::firstOrCreate(
+                ['condominio_id' => $condominio->id, 'modulo' => $cat['modulo'], 'nombre' => $cat['nombre']],
+                ['color' => $cat['color'], 'activo' => true],
+            );
+        }
+
+        $this->command->info('Demo creado: Edificio Parque Central, unidades, espacios, estacionamientos, categorías y personal de prueba.');
     }
 }
