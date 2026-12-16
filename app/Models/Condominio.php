@@ -12,7 +12,34 @@ class Condominio extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['administradora_id', 'nombre', 'direccion', 'comuna', 'ciudad', 'logo_path', 'activo'];
+    protected $fillable = [
+        'administradora_id',
+        'nombre',
+        'direccion',
+        'comuna',
+        'ciudad',
+        'logo_path',
+        'mensaje_bienvenida',
+        'mensaje_bienvenida_residente',
+        'activo',
+    ];
+
+    protected $appends = ['logo_full_url'];
+
+    public function getLogoFullUrlAttribute(): ?string
+    {
+        if (! $this->logo_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->logo_path, 'http://') || str_starts_with($this->logo_path, 'https://')) {
+            return $this->logo_path;
+        }
+
+        $version = $this->updated_at?->timestamp ?? 1;
+
+        return url("/api/condominios/{$this->id}/logo?v={$version}");
+    }
 
     public function administradora(): BelongsTo
     {

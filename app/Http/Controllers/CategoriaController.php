@@ -14,12 +14,17 @@ class CategoriaController extends Controller
 
     public function index(Request $request)
     {
-        return Categoria::query()
+        $query = Categoria::query()
+            ->with('subcategorias')
             ->when($request->condominio_id, fn ($q, $id) => $q->where('condominio_id', $id))
             ->when($request->modulo, fn ($q, $modulo) => $q->where('modulo', $modulo))
-            ->where('activo', true)
-            ->orderBy('nombre')
-            ->get();
+            ->where('activo', true);
+
+        if ($request->boolean('solo_raices', true)) {
+            $query->whereNull('parent_id');
+        }
+
+        return $query->orderBy('nombre')->get();
     }
 
     public function store(Request $request)
@@ -27,6 +32,7 @@ class CategoriaController extends Controller
         $data = $request->validate([
             'condominio_id' => ['required', 'exists:condominios,id'],
             'modulo' => ['required', 'string', Rule::in(self::MODULOS)],
+            'parent_id' => ['nullable', 'exists:categorias,id'],
             'nombre' => [
                 'required',
                 'string',
@@ -38,11 +44,17 @@ class CategoriaController extends Controller
             'color' => ['sometimes', 'string', Rule::in(self::COLORES)],
         ]);
 
+        // Si es subcategoría y no se especificó color, hereda el color de la categoría padre
+        if (! empty($data['parent_id']) && empty($data['color'])) {
+            $padre = Categoria::find($data['parent_id']);
+            $data['color'] = $padre?->color ?? 'amber';
+        }
+
         $categoria = Categoria::create([
             ...$data,
             'color' => $data['color'] ?? 'amber',
             'activo' => true,
-        ]);
+        ])->load('subcategorias');
 
         return response()->json($categoria, 201);
     }
@@ -50,6 +62,7 @@ class CategoriaController extends Controller
     public function update(Request $request, Categoria $categoria)
     {
         $data = $request->validate([
+            'parent_id' => ['nullable', 'exists:categorias,id'],
             'nombre' => [
                 'sometimes',
                 'string',
@@ -63,9 +76,13 @@ class CategoriaController extends Controller
             'activo' => ['sometimes', 'boolean'],
         ]);
 
+        if (isset($data['parent_id']) && (int) $data['parent_id'] === (int) $categoria->id) {
+            return response()->json(['message' => 'Una categoría no puede ser subcategoría de sí misma.'], 422);
+        }
+
         $categoria->update($data);
 
-        return response()->json($categoria->fresh());
+        return response()->json($categoria->fresh('subcategorias'));
     }
 
     public function destroy(Categoria $categoria)

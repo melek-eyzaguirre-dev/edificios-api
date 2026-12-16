@@ -53,22 +53,47 @@ class DemoCondominioSeeder extends Seeder
         $residente->unidades()->syncWithoutDetaching([$unidades->first()->id => ['tipo' => 'propietario']]);
         $conserje->unidades()->syncWithoutDetaching([]);
 
+        if (! $condominio->mensaje_bienvenida) {
+            $condominio->update([
+                'mensaje_bienvenida' => 'Buen turno, equipo. Recuerden registrar visitas, entregas de llaves y encomiendas en la bitácora antes del cambio de turno.',
+                'mensaje_bienvenida_residente' => 'Bienvenido a Edificio Parque Central. Revisa tus gastos comunes, reservas de espacios y novedades de la comunidad.',
+            ]);
+        }
+
+        $arbolNovedades = [
+            ['nombre' => 'Administrativa', 'color' => 'sky', 'hijas' => ['Inicio / Término de turno', 'Entrega de llaves', 'Entrega de insumos', 'Actas y comunicados']],
+            ['nombre' => 'Encomiendas', 'color' => 'amber', 'hijas' => ['Paquete recibido', 'Paquete entregado', 'Correspondencia certificada']],
+            ['nombre' => 'Copropietarios', 'color' => 'violet', 'hijas' => ['Sugerencias', 'Reclamos', 'Felicitaciones', 'Consultas gastos comunes']],
+            ['nombre' => 'Mantención', 'color' => 'orange', 'hijas' => ['Ascensores', 'Iluminación', 'Portón vehicular', 'Plomería y bombas']],
+            ['nombre' => 'Seguridad', 'color' => 'rose', 'hijas' => ['Acceso no autorizado', 'Cámaras / CCTV', 'Ruidos molestos', 'Emergencia']],
+            ['nombre' => 'Limpieza', 'color' => 'emerald', 'hijas' => ['Áreas comunes', 'Salas de basura', 'Estacionamientos']],
+        ];
+
+        foreach ($arbolNovedades as $raiz) {
+            $padre = Categoria::firstOrCreate(
+                ['condominio_id' => $condominio->id, 'modulo' => 'novedades', 'nombre' => $raiz['nombre']],
+                ['color' => $raiz['color'], 'parent_id' => null, 'activo' => true],
+            );
+
+            foreach ($raiz['hijas'] as $subNombre) {
+                Categoria::firstOrCreate(
+                    ['condominio_id' => $condominio->id, 'modulo' => 'novedades', 'nombre' => $subNombre],
+                    ['color' => $raiz['color'], 'parent_id' => $padre->id, 'activo' => true],
+                );
+            }
+        }
+
         foreach ([
-            ['modulo' => 'novedades', 'nombre' => 'Seguridad', 'color' => 'rose'],
-            ['modulo' => 'novedades', 'nombre' => 'Mantención', 'color' => 'amber'],
-            ['modulo' => 'novedades', 'nombre' => 'Ascensores', 'color' => 'orange'],
-            ['modulo' => 'novedades', 'nombre' => 'Convivencia', 'color' => 'violet'],
-            ['modulo' => 'novedades', 'nombre' => 'Limpieza', 'color' => 'emerald'],
             ['modulo' => 'proveedores', 'nombre' => 'Ascensores y Equipos', 'color' => 'sky'],
             ['modulo' => 'proveedores', 'nombre' => 'Aseo y Jardines', 'color' => 'emerald'],
             ['modulo' => 'inventario', 'nombre' => 'Insumos de Aseo', 'color' => 'sky'],
         ] as $cat) {
             Categoria::firstOrCreate(
                 ['condominio_id' => $condominio->id, 'modulo' => $cat['modulo'], 'nombre' => $cat['nombre']],
-                ['color' => $cat['color'], 'activo' => true],
+                ['color' => $cat['color'], 'parent_id' => null, 'activo' => true],
             );
         }
 
-        $this->command->info('Demo creado: Edificio Parque Central, unidades, espacios, estacionamientos, categorías y personal de prueba.');
+        $this->command->info('Demo creado: Edificio Parque Central, unidades, espacios, estacionamientos, categorías jerárquicas y personal de prueba.');
     }
 }

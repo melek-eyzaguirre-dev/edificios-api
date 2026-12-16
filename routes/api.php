@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Route;
 // Rutas públicas
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register-residente', [AuthController::class, 'registerResident']);
+Route::get('/condominios/{condominio}/logo', [CondominioController::class, 'logo']);
 
 Route::middleware('auth:sanctum')->group(function () {
     // Sesión y perfil propio (cualquier usuario autenticado)
@@ -35,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/mi-condominio', [CondominioController::class, 'miCondominio']);
 
     // 1. Operaciones exclusivas de Administración
     Route::middleware('rol:super_admin,admin_administradora,admin_condominio')->group(function () {
@@ -43,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::apiResource('administradoras', AdministradoraController::class)->only(['index', 'store', 'show']);
         Route::apiResource('condominios', CondominioController::class)->only(['index', 'store', 'show']);
+        Route::post('condominios/{condominio}/branding', [CondominioController::class, 'updateBranding']);
         Route::apiResource('unidades', UnidadController::class)->only(['index', 'store', 'show']);
         Route::apiResource('personal', PersonalController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('proveedores', ProveedorController::class)->only(['index', 'store', 'update']);

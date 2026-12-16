@@ -7,11 +7,19 @@ use Illuminate\Http\Request;
 
 class NovedadController extends Controller
 {
+    private const RELATIONS = [
+        'registradoPor:id,name',
+        'turno.usuario:id,name',
+        'categoria:id,nombre,color',
+        'subcategoria:id,nombre,color,parent_id',
+    ];
+
     public function index(Request $request)
     {
-        return Novedad::with(['registradoPor:id,name', 'turno.usuario:id,name', 'categoria:id,nombre,color'])
+        return Novedad::with(self::RELATIONS)
             ->when($request->condominio_id, fn ($query, $id) => $query->where('condominio_id', $id))
             ->when($request->categoria_id, fn ($query, $id) => $query->where('categoria_id', $id))
+            ->when($request->subcategoria_id, fn ($query, $id) => $query->where('subcategoria_id', $id))
             ->when($request->estado, fn ($query, $estado) => $query->where('estado', $estado))
             ->when($request->prioridad, fn ($query, $prioridad) => $query->where('prioridad', $prioridad))
             ->when($request->q, function ($query, $term) {
@@ -30,6 +38,7 @@ class NovedadController extends Controller
             'condominio_id' => ['required', 'exists:condominios,id'],
             'turno_id' => ['nullable', 'exists:turnos,id'],
             'categoria_id' => ['nullable', 'exists:categorias,id'],
+            'subcategoria_id' => ['nullable', 'exists:categorias,id'],
             'fecha_hora' => ['nullable', 'date'],
             'titulo' => ['required', 'string', 'max:255'],
             'descripcion' => ['required', 'string'],
@@ -52,7 +61,7 @@ class NovedadController extends Controller
             $data['evidencia_mime'] = $file->getMimeType();
         }
 
-        $novedad = Novedad::create($data)->load(['registradoPor:id,name', 'turno.usuario:id,name', 'categoria:id,nombre,color']);
+        $novedad = Novedad::create($data)->load(self::RELATIONS);
 
         return response()->json($novedad, 201);
     }
@@ -61,6 +70,7 @@ class NovedadController extends Controller
     {
         $data = $request->validate([
             'categoria_id' => ['nullable', 'exists:categorias,id'],
+            'subcategoria_id' => ['nullable', 'exists:categorias,id'],
             'titulo' => ['sometimes', 'string', 'max:255'],
             'descripcion' => ['sometimes', 'string'],
             'prioridad' => ['sometimes', 'in:baja,media,alta,critica'],
@@ -73,7 +83,7 @@ class NovedadController extends Controller
 
         $novedad->update($data);
 
-        return $novedad->fresh(['registradoPor:id,name', 'turno.usuario:id,name', 'categoria:id,nombre,color']);
+        return $novedad->fresh(self::RELATIONS);
     }
 
     public function destroy(Novedad $novedad)

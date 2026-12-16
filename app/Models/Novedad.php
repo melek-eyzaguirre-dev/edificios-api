@@ -17,6 +17,7 @@ class Novedad extends Model
         'registrado_por',
         'turno_id',
         'categoria_id',
+        'subcategoria_id',
         'titulo',
         'descripcion',
         'prioridad',
@@ -46,6 +47,11 @@ class Novedad extends Model
 
     public function categoria(): BelongsTo
     {
-        return $this->belongsTo(Categoria::class);
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
+
+    public function subcategoria(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class, 'subcategoria_id');
     }
 }
