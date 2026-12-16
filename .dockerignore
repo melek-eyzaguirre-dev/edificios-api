@@ -1,0 +1,20 @@
+.git
+.github
+.continue
+.idea
+.vscode
+node_modules
+vendor
+tests
+.env
+.env.*
+!.env.example
+.phpunit.result.cache
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+*.code-workspace
+proyecto ERP condominios.txt
+AGENTS.md
+CLAUDE.md

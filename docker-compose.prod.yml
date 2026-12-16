@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: edificios-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-edificios_erp}
+      POSTGRES_USER: ${DB_USERNAME:-edificios}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-edificios} -d ${DB_DATABASE:-edificios_erp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - edificios_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: edificios-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    # Solo enlazado a localhost en OCI para pruebas SSH locales (curl http://127.0.0.1:8080/up)
+    # El trafico publico entra de forma segura por Cloudflare Tunnel sin abrir puertos en OCI.
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - app_storage:/var/www/html/storage/app
+    networks:
+      - edificios_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: edificios-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - edificios_net
+
+volumes:
+  pgdata:
+  app_storage:
+
+networks:
+  edificios_net:
+    driver: bridge
