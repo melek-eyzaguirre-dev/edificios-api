@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CondominioController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EncomiendaController;
 use App\Http\Controllers\EspacioComunController;
 use App\Http\Controllers\EstacionamientoController;
 use App\Http\Controllers\EstacionamientoOcupacionController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\ReservaController;
 use App\Http\Controllers\ResidenteController;
 use App\Http\Controllers\SolicitudAusenciaController;
+use App\Http\Controllers\TareaController;
 use App\Http\Controllers\TurnoController;
 use App\Http\Controllers\UnidadController;
 use App\Http\Controllers\VisitaController;
@@ -46,7 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('administradoras', AdministradoraController::class)->only(['index', 'store', 'show']);
         Route::apiResource('condominios', CondominioController::class)->only(['index', 'store', 'show']);
         Route::post('condominios/{condominio}/branding', [CondominioController::class, 'updateBranding']);
-        Route::apiResource('unidades', UnidadController::class)->only(['index', 'store', 'show']);
+        Route::apiResource('unidades', UnidadController::class)->only(['store', 'show']);
         Route::apiResource('personal', PersonalController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('proveedores', ProveedorController::class)->only(['index', 'store', 'update']);
 
@@ -72,8 +74,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('estacionamientos', EstacionamientoController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('ocupaciones-estacionamiento', EstacionamientoOcupacionController::class)->only(['index', 'store']);
 
+        Route::get('unidades', [UnidadController::class, 'index']);
         Route::apiResource('categorias', CategoriaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('novedades', NovedadController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::apiResource('encomiendas', EncomiendaController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('tareas', TareaController::class)->only(['store', 'destroy']);
 
         Route::apiResource('visitas', VisitaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::post('visitas/{visita}/reportar-no-autorizada', [VisitaController::class, 'reportarNoAutorizada']);
@@ -86,11 +91,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('asistencias/{asistencia}/salida', [AsistenciaController::class, 'marcarSalida']);
 
         Route::apiResource('solicitudes-ausencia', SolicitudAusenciaController::class)->only(['index', 'store']);
+        Route::get('tareas', [TareaController::class, 'index']);
+        Route::patch('tareas/{tarea}', [TareaController::class, 'update']);
     });
 
     // 4. Operaciones compartidas con Residentes (espacios, reservas y feedback)
     Route::middleware('rol:super_admin,admin_administradora,admin_condominio,conserje,residente')->group(function () {
         Route::get('espacios-comunes', [EspacioComunController::class, 'index']);
+        Route::get('encomiendas', [EncomiendaController::class, 'index']);
         Route::apiResource('reservas', ReservaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('feedback-residentes', FeedbackResidenteController::class)->only(['index', 'store']);
     });

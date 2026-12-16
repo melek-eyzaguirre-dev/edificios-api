@@ -5,8 +5,10 @@ namespace Database\Seeders;
 use App\Models\Administradora;
 use App\Models\Categoria;
 use App\Models\Condominio;
+use App\Models\Encomienda;
 use App\Models\EspacioComun;
 use App\Models\Estacionamiento;
+use App\Models\Tarea;
 use App\Models\Unidad;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -94,6 +96,74 @@ class DemoCondominioSeeder extends Seeder
             );
         }
 
-        $this->command->info('Demo creado: Edificio Parque Central, unidades, espacios, estacionamientos, categorías jerárquicas y personal de prueba.');
+        if (Encomienda::where('condominio_id', $condominio->id)->doesntExist() && $conserje) {
+            Encomienda::create([
+                'condominio_id' => $condominio->id,
+                'unidad_id' => $unidades->first()->id,
+                'recibido_por' => $conserje->id,
+                'destinatario' => $residente?->name ?? 'Residente Depto 101',
+                'courier' => 'Mercado Libre',
+                'descripcion' => 'Caja mediana sellada',
+                'codigo_retiro' => '4829',
+                'estado' => 'recibida',
+            ]);
+
+            Encomienda::create([
+                'condominio_id' => $condominio->id,
+                'unidad_id' => $unidades[1]->id,
+                'recibido_por' => $conserje->id,
+                'destinatario' => 'Propietario Depto 202',
+                'courier' => 'Chilexpress',
+                'descripcion' => 'Sobre certificado',
+                'codigo_retiro' => '7310',
+                'estado' => 'entregada',
+                'entregada_a' => 'Titular unidad 202',
+                'entregada_at' => now()->subHours(3),
+            ]);
+        }
+
+        if (Tarea::where('condominio_id', $condominio->id)->doesntExist() && $admin) {
+            Tarea::create([
+                'condominio_id' => $condominio->id,
+                'asignado_a' => $aseo->id,
+                'creado_por' => $admin->id,
+                'rol_objetivo' => 'personal_aseo',
+                'titulo' => 'Limpieza hall principal y ascensores Torre A',
+                'descripcion' => 'Higienizar espejos, botoneras, pisos y accesos principales.',
+                'zona' => 'Torre A · Piso 1',
+                'prioridad' => 'alta',
+                'estado' => 'en_curso',
+                'fecha_limite' => now()->toDateString(),
+            ]);
+
+            Tarea::create([
+                'condominio_id' => $condominio->id,
+                'asignado_a' => $aseo->id,
+                'creado_por' => $admin->id,
+                'rol_objetivo' => 'personal_aseo',
+                'titulo' => 'Revisión y retiro en salas de basura pisos 1 al 5',
+                'descripcion' => 'Verificar bolsas de repuesto y limpieza de ductos.',
+                'zona' => 'Salas de basura',
+                'prioridad' => 'media',
+                'estado' => 'pendiente',
+                'fecha_limite' => now()->toDateString(),
+            ]);
+
+            Tarea::create([
+                'condominio_id' => $condominio->id,
+                'asignado_a' => $conserje?->id,
+                'creado_por' => $admin->id,
+                'rol_objetivo' => 'conserje',
+                'titulo' => 'Ronda de cierre de portón y luminarias subterráneo -1',
+                'descripcion' => 'Confirmar funcionamiento de sensores y cierre automático.',
+                'zona' => 'Subterráneo -1',
+                'prioridad' => 'alta',
+                'estado' => 'completada',
+                'fecha_limite' => now()->toDateString(),
+                'completada_at' => now()->subHour(),
+            ]);
+        }
+
+        $this->command->info('Demo creado: Edificio Parque Central, categorías, encomiendas, tareas y personal de prueba.');
     }
 }
