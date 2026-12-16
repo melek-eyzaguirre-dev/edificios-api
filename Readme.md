@@ -1,11 +1,13 @@
-# Edificios ERP | Backend API
+# Smart Communities (Edificios ERP) | Backend API
 
-API REST para la administración de edificios y condominios. Este proyecto provee autenticación, autorización por roles y endpoints para la operación diaria de un edificio.
+API REST para la administración de edificios y condominios. Provee autenticación con Sanctum, autorización por roles y endpoints para la operación diaria y financiera de un edificio.
 
-> Proyecto personal con propósito educativo y de portafolio. El diseño busca servir como base para una solución comercial, con énfasis en seguridad, trazabilidad y crecimiento modular.
+- **Demo en vivo:** [https://smart-communities.jufeyzar.cl](https://smart-communities.jufeyzar.cl)
+- **Healthcheck producción:** [https://api-smart-communities.jufeyzar.cl/up](https://api-smart-communities.jufeyzar.cl/up)
+- **Frontend:** [edificios-erp](https://github.com/melek-eyzaguirre-dev/edificios-erp)
+- **LinkedIn:** [Julieta Eyzaguirre Arenas](https://www.linkedin.com/in/julieta-eyzaguirre-arenas-171721167/)
 
-**Backend:** Laravel 13 + PHP 8.4  
-**Frontend:** [edificios-erp](https://github.com/melek-eyzaguirre-dev/edificios-erp)
+**Backend:** Laravel 13 + PHP 8.4 + PostgreSQL 16 + Docker (Oracle Cloud OCI + Cloudflare Tunnel)
 
 ## Capacidades de la API
 
